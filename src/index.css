@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+/* Motyw ciemny — zielony akcent (jak w projekcie) */
+@theme {
+  --color-bg: #0a0c10;
+  --color-card: #16191f;
+  --color-card-2: #1c2027;
+  --color-line: #262b33;
+  --color-accent: #22c55e;
+  --color-accent-strong: #16a34a;
+  --color-muted: #8a93a2;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  color: #e6e9ee;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  /* Bazowe niemal-czarne tło + delikatna zielona poświata u dołu */
+  background: #0a0c10;
+}
+
+/* Zielona poświata u dołu — w osobnej, lekkiej warstwie (nie obciąża renderu) */
+#root::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10%;
+  height: 45%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(60% 100% at 50% 100%, rgba(34, 197, 94, 0.16), transparent 70%);
+}
+
+#root > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Bezpieczne marginesy dla notcha / pasków systemowych */
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+.safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Pulsowanie przycisku mikrofonu w trakcie nasłuchu (czerwone = nagrywanie) */
+@keyframes micPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 22px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+.mic-listening {
+  animation: micPulse 1.4s infinite;
+}
+
+/* Zielona poświata pod spoczywającym mikrofonem */
+.mic-glow {
+  box-shadow:
+    0 10px 30px rgba(34, 197, 94, 0.45),
+    0 0 0 6px rgba(34, 197, 94, 0.08);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-in {
+  animation: fadeInUp 0.18s ease-out both;
+}
+
+/* Pasek dni tygodnia — chowamy scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Cienki pasek przewijania w pozostałych miejscach */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2b313b transparent;
+}

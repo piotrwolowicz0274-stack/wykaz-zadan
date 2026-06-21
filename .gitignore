@@ -1,0 +1,20 @@
+# zależności
+node_modules
+
+# wynik budowania (publikowany przez GitHub Actions, nie trzymamy w repo)
+dist
+dist-ssr
+
+# cache TypeScript
+*.tsbuildinfo
+
+# logi
+*.log
+npm-debug.log*
+
+# lokalne / edytor
+*.local
+.vite
+.DS_Store
+.claude
+.vite-dev.log
