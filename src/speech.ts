@@ -65,7 +65,6 @@ export function useSpeech(): UseSpeech {
 
   const recRef = useRef<SpeechRecognitionLike | null>(null)
   const baseRef = useRef('') // tekst sprzed startu, do którego dopisujemy
-  const finalRef = useRef('') // zatwierdzone fragmenty bieżącej sesji
 
   const stop = useCallback(() => {
     recRef.current?.stop()
@@ -82,23 +81,25 @@ export function useSpeech(): UseSpeech {
 
     setError(null)
     baseRef.current = initial ? initial.trimEnd() + ' ' : ''
-    finalRef.current = ''
     setTranscript(initial)
 
     const rec = new Ctor()
     rec.lang = 'pl-PL'
-    rec.continuous = true
+    // continuous=false: jedno wypowiedzenie na sesję. Eliminuje androidowy bug,
+    // w którym silnik powtarza całą frazę jako kolejne wyniki „final" (dublowanie).
+    // Po pauzie nasłuch się kończy; ponowne tapnięcie mikrofonu dopisuje dalej.
+    rec.continuous = false
     rec.interimResults = true
 
     rec.onresult = (e) => {
-      let interim = ''
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const res = e.results[i]
-        const txt = res[0].transcript
-        if (res.isFinal) finalRef.current += txt
-        else interim += txt
+      // Odbudowujemy CAŁĄ transkrypcję od zera z bieżącej listy wyników.
+      // Dzięki temu powtórzone zdarzenie onresult (częste na Androidzie przy
+      // continuous=true) nadpisuje tekst zamiast go doklejać — koniec z dublowaniem.
+      let full = ''
+      for (let i = 0; i < e.results.length; i++) {
+        full += e.results[i][0].transcript
       }
-      setTranscript((baseRef.current + finalRef.current + interim).replace(/\s+/g, ' ').trimStart())
+      setTranscript((baseRef.current + full).replace(/\s+/g, ' ').trimStart())
     }
 
     rec.onerror = (e) => {
