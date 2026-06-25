@@ -68,6 +68,7 @@ export default function TaskEditor({ date, existing, onSave, onDelete, onClose }
       priority,
       comment: comment.trim() ? comment.trim() : null,
       createdAt: existing?.createdAt ?? Date.now(),
+      carriedOver: existing?.carriedOver,
     }
     onSave(task)
   }

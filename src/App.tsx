@@ -20,9 +20,25 @@ export default function App() {
     setTasks(await getAllTasks())
   }, [])
 
+  // Przy starcie: przenieś niewykonane, zaległe zadania na dziś.
+  // Idempotentne — po przeniesieniu date == today, więc kolejny start ich nie ruszy.
   useEffect(() => {
-    reload()
-  }, [reload])
+    let active = true
+    ;(async () => {
+      const all = await getAllTasks()
+      const today = todayKey()
+      const overdue = all.filter((t) => !t.done && t.date < today)
+      if (overdue.length > 0) {
+        await Promise.all(
+          overdue.map((t) => putTask({ ...t, date: today, carriedOver: true })),
+        )
+      }
+      if (active) setTasks(await getAllTasks())
+    })()
+    return () => {
+      active = false
+    }
+  }, [])
 
   // Mapa: dateKey -> najwyższy priorytet (kolor kropki w kalendarzu)
   const markers = useMemo(() => {

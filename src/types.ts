@@ -11,6 +11,8 @@ export interface Task {
   priority: Priority
   comment: string | null
   createdAt: number
+  /** true, jeśli zadanie zostało automatycznie przeniesione z poprzedniego dnia */
+  carriedOver?: boolean
 }
 
 export const PRIORITY_LABEL: Record<Priority, string> = {
